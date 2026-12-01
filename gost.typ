@@ -183,7 +183,7 @@
     #heading(numbering: none, outlined: false, level: 1)[
       #{
         show heading: none
-        heading(level: 1, numbering: none)[ПРИЛОЖЕНИЕ #letter. #name]
+        heading(level: 1, numbering: none)[ПРИЛОЖЕНИЕ #letter#if name != none [. #name]]
       }
       #h(-INDENT)ПРИЛОЖЕНИЕ #letter
       #align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)#name]]
