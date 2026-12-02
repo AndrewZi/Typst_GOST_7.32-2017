@@ -168,7 +168,13 @@
 }
 
 // Функция для создания приложения (с автоматической буквой)
-#let appendix(name: none, category: 0, body) = { context {
+#let appendix(
+  name: none,
+  category: 0,
+  description: [],
+  body
+) = { context {
+  // Категории приложений
   let categories = (
     none,
     "обязательное",
@@ -184,40 +190,74 @@
   let category-name = categories.at(category)
   let has-name = name not in (none, "", [])
 
-  set par(first-line-indent: (
-    amount: 0pt,
-    all: true
-  ))
-  set align(center)
-
   // Увеличиваем счетчик приложений
   appendix-counter.step()
 
   // Получаем текущую букву
   let letter = number-to-appendix-letter(appendix-counter.get().first())
-  align(center)[
-    #heading(numbering: none, outlined: false, level: 1)[
-      #{
-        show heading: none
-        heading(level: 1, numbering: none)[ПРИЛОЖЕНИЕ #letter#if has-name [. #name]]
-      }
-      #h(-INDENT)ПРИЛОЖЕНИЕ #letter
 
-      #if category-name != none {
-        align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)(category-name)]]
-      }
+  // Формируем заголовок приложения
+  {
+    set par(first-line-indent: (
+      amount: 0pt,
+      all: true
+    ))
+    set align(center)
 
-      #if has-name {
-        align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)#name]]
-      }
+    align(center, heading(
+      numbering: none,
+      outlined: false,
+      level: 1,
+      {
+        // Скрытый заголовок для содержания и закладочного оглавления
+        {
+          show heading: none
+          heading(level: 1, numbering: none)[
+            ПРИЛОЖЕНИЕ #letter#if has-name [. #name]
+          ]
+        }
 
-      #v(GAP)
-    ]
-  ]
+        // Буква приложения
+        h(-INDENT)
+        text(weight: "bold")[ПРИЛОЖЕНИЕ #letter]
+
+        // Категория приложения
+        if category-name != none {
+          align(center, text(
+            size: TEXT-SIZE,
+            weight: "regular",
+            h(-INDENT) + [(#category-name)]
+          ))
+        }
+
+        // Название приложения
+        if has-name {
+          align(center, text(
+            size: TEXT-SIZE,
+            weight: "bold",
+            [#h(-INDENT)#name]
+          ))
+        }
+      }
+    ))
+  }
 
   // Устанавливаем состояние приложения
   in-appendix.update(true)
   current-appendix-letter.update(letter)
+
+  // Описание приложения
+  {
+    set par(first-line-indent: 0pt, justify: false)
+    align(center, text(
+      size: TEXT-SIZE,
+      weight: "regular",
+      description
+    ))
+  }
+
+  // Принудительный переход на следующую страницу
+  pagebreak()
 
   // Сбрасываем и настраиваем счетчики фигур
   counter(figure.where(kind: image)).update(0)
@@ -262,6 +302,8 @@
         it
       }
     }
+
+    // Основное содержимое приложения
     body
   }
 
@@ -410,11 +452,9 @@
     )
   }
 }
-
 #context(counter(page).update(START-PAGE))
 #let counter1 = counter("level-2")
 #let counter2 = counter("level-3")
-
 #let smart-heading(level, body, num: auto) = {
   if level == 2 {
     if num == auto {
