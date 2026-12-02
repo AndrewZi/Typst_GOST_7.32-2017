@@ -168,54 +168,78 @@
 }
 
 // Функция для создания приложения (с автоматической буквой)
-#let appendix(name: none, body) = { context {
+#let appendix(name: none, category: 0, body) = { context {
+  let categories = (
+    none,
+    "обязательное",
+    "справочное",
+    "рекомендуемое"
+  )
+
+  assert(
+    category in (0, 1, 2, 3),
+    message: "Категория приложения должна быть числом от 0 до 3."
+  )
+
+  let category-name = categories.at(category)
+  let has-name = name not in (none, "", [])
+
   set par(first-line-indent: (
     amount: 0pt,
     all: true
   ))
   set align(center)
+
   // Увеличиваем счетчик приложений
   appendix-counter.step()
-  
+
   // Получаем текущую букву
   let letter = number-to-appendix-letter(appendix-counter.get().first())
   align(center)[
     #heading(numbering: none, outlined: false, level: 1)[
       #{
         show heading: none
-        heading(level: 1, numbering: none)[ПРИЛОЖЕНИЕ #letter#if name != none [. #name]]
+        heading(level: 1, numbering: none)[ПРИЛОЖЕНИЕ #letter#if has-name [. #name]]
       }
       #h(-INDENT)ПРИЛОЖЕНИЕ #letter
-      #align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)#name]]
+
+      #if category-name != none {
+        align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)(category-name)]]
+      }
+
+      #if has-name {
+        align(center)[#text(size: TEXT-SIZE, weight: "regular")[#h(-INDENT)#name]]
+      }
+
       #v(GAP)
     ]
   ]
-  
+
   // Устанавливаем состояние приложения
   in-appendix.update(true)
   current-appendix-letter.update(letter)
-  
+
   // Сбрасываем и настраиваем счетчики фигур
   counter(figure.where(kind: image)).update(0)
   counter(figure.where(kind: table)).update(0)
   counter(figure.where(kind: listing-kind)).update(0)
-  
+
   // Применяем все стили к содержимому приложения
   {
     // Устанавливаем кастомную нумерацию для фигур
     set figure(numbering: appendix-numbering)
-    
+
     // Применяем позицию caption для таблиц и листингов
     show figure.where(kind: table).or(figure.where(kind: listing-kind)): set figure.caption(position: top)
-    
+
     // Применяем выравнивание для ячеек таблиц
     show table.cell: set align(left)
-    
+
     // Модифицируем caption для изменения supplement и выравнивания
     show figure.caption: it => context {
       if in-appendix.get() {
         let letter = current-appendix-letter.get()
-        
+
         // Проверяем, является ли это листингом из функции listing
         if it.supplement == none {
           // Это листинг из функции listing, применяем выравнивание влево
@@ -231,21 +255,20 @@
           } else {
             it.supplement
           }
-          
+
           align(center, [#supplement-text #it.counter.display(it.numbering) #it.separator #it.body])
         }
       } else {
-          it
-        }
+        it
       }
     }
     body
   }
-  
+
   // Выходим из режима приложения
   in-appendix.update(false)
   current-appendix-letter.update("")
-}
+}}
 
 #let structure-heading-style = it => {
   align(center)[#upper(it)]
@@ -391,6 +414,7 @@
 #context(counter(page).update(START-PAGE))
 #let counter1 = counter("level-2")
 #let counter2 = counter("level-3")
+
 #let smart-heading(level, body, num: auto) = {
   if level == 2 {
     if num == auto {
@@ -416,6 +440,7 @@
     }
   }
 }
+
 #let co = math.class( // запятая с корректными отступами
   "punctuation",
   $op(", ", limits: #false)$
