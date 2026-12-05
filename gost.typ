@@ -10,7 +10,7 @@
 #let HYPHENATE = false
 #let JUSTIFY = true
 #let PAGE-NUMBERING = "1"
-#let LONG-DASH = [---]
+#let DASH = [--]
 #let LIST-DOT = [)]
 #let leading = 1.5em
 #let LEADING = leading - 0.45em // Нормализация
@@ -102,10 +102,10 @@
   let flag = false
   for item in it.children {
     if flag == false {
-      [---#h(LIST-INDENT)#item.body]
+      [#DASH#h(LIST-INDENT)#item.body]
       flag = true
     } else {
-      [#h(INDENT)---#h(LIST-INDENT)#item.body]
+      [#h(INDENT)#DASH#h(LIST-INDENT)#item.body]
     }
     [\ ]
   }
